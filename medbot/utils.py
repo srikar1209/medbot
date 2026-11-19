@@ -1,5 +1,6 @@
 """
-MedBot v2 helpers: plain Python, no GPU needed. Tested on a laptop, used inside the Colab notebook.
+MedBot v2 helpers: plain Python, no GPU needed. Tested locally with tests/test_utils.py and copied
+into notebooks/medbot_v2.ipynb by scripts/build_notebook.py.
 
   1. parse_dialog      raw "Patient: ... Doctor: ..." text -> (question, answer)
   2. clean_answer      remove greetings and sign-offs, so the model learns the medical content

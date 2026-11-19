@@ -1,8 +1,8 @@
-"""Tests for medbot_utils, using made-up dialogs in the same format as HealthCareMagic.
-Run: python test_utils.py"""
+"""Tests for medbot.utils, using made-up dialogs in the same format as HealthCareMagic.
+Run from the repo root: python -m tests.test_utils  (or: pytest tests)"""
 import numpy as np
 
-from medbot_utils import (build_prompt, chunk_documents, clean_and_filter, clean_answer, parse_dialog,
+from medbot.utils import (build_prompt, chunk_documents, clean_and_filter, clean_answer, parse_dialog,
                           rouge_l, split, top_k)
 
 GOOD = ("Patient: I have had a dry cough and mild fever for five days and now my chest hurts when I breathe. "
@@ -23,7 +23,7 @@ samples = [
 ]
 
 
-def main():
+def test_utils():
     q, a = parse_dialog(GOOD)
     print("PARSED QUESTION:", q[:70], "...")
     print("RAW ANSWER START :", a[:70], "...")
@@ -56,4 +56,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    test_utils()

@@ -1,0 +1,26 @@
+# Training outputs (large; regenerate with the notebook)
+outputs/
+medbot_lora/
+*.zip
+*.safetensors
+results.json
+examples.csv
+test_set.csv
+training_log.csv
+cleaning_report.json
+!reports/cleaning_report.json
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+.pytest_cache/
+
+# Secrets
+.env
+.env.*
+*.key
+
+# Mac
+.DS_Store

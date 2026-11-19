@@ -1,10 +1,11 @@
-"""Builds medbot_v2.ipynb. The helper cell is copied from medbot_utils.py (the tested file)."""
+"""Builds notebooks/medbot_v2.ipynb. The helper cell is copied from medbot/utils.py (the tested file).
+Run from the repo root: python scripts/build_notebook.py"""
 from pathlib import Path
 
 import nbformat as nbf
 
-HERE = Path(__file__).parent
-utils_src = (HERE / "medbot_utils.py").read_text()
+ROOT = Path(__file__).resolve().parent.parent
+utils_src = (ROOT / "medbot" / "utils.py").read_text()
 
 md = nbf.v4.new_markdown_cell
 code = nbf.v4.new_code_cell
@@ -44,7 +45,7 @@ import numpy as np, pandas as pd, torch
 random.seed(SEED); np.random.seed(SEED); torch.manual_seed(SEED)
 print("GPU:", torch.cuda.get_device_name(0) if torch.cuda.is_available() else "NONE - switch runtime to T4 GPU!")"""))
 
-cells.append(md("## 2. Helper functions\nSame code as `medbot_utils.py`, which was tested on a laptop with `test_utils.py`."))
+cells.append(md("## 2. Helper functions\nSame code as `medbot/utils.py` in the repo, tested locally with `tests/test_utils.py`."))
 cells.append(code(utils_src))
 
 cells.append(md("""## 3. Load and clean the data
@@ -261,5 +262,5 @@ files.download("medbot_v2_outputs.zip")"""))
 nb = nbf.v4.new_notebook(cells=cells, metadata={
     "accelerator": "GPU", "colab": {"gpuType": "T4", "provenance": []},
     "kernelspec": {"display_name": "Python 3", "name": "python3"}})
-nbf.write(nb, HERE / "medbot_v2.ipynb")
-print(f"Wrote medbot_v2.ipynb with {len(cells)} cells")
+nbf.write(nb, ROOT / "notebooks" / "medbot_v2.ipynb")
+print(f"Wrote notebooks/medbot_v2.ipynb with {len(cells)} cells")

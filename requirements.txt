@@ -1,0 +1,3 @@
+# Local: run the tests and rebuild the notebook (no GPU needed)
+numpy>=1.26,<3
+nbformat>=5,<6
