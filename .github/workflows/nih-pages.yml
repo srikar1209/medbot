@@ -1,8 +1,10 @@
 # Gets the newest NIH MedlinePlus pages and saves them in data/nih_pages.json.
-# Start it by hand in the Actions tab. The live demo gets fresh pages by itself (see demo.yml).
+# Runs every Monday, or by hand in the Actions tab.
 name: Get NIH pages
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "17 9 * * 1"
   push:
     branches: [main]
     paths: [.github/workflows/nih-pages.yml]

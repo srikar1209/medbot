@@ -23,7 +23,7 @@ def download_topics() -> bytes:
 def plain(summary_html: str) -> str:
     """HTML summary -> plain text. Every paragraph and every list ends with a full stop, and list items are joined with ';'."""
     t = html.unescape(summary_html or "")
-    t = re.sub(r"<li[^>]*>\s*", "\n* ", t, flags=re.I)
+    t = re.sub(r"<li[^>]*>(.*?)</li>\s*", lambda m: "\n* " + " ".join(re.sub(r"<[^>]+>", " ", m[1]).split()), t, flags=re.I | re.S)
     t = re.sub(r"</(?:p|ul|ol|h\d|div)>|<br\s*/?>", "\n\n", t, flags=re.I)
     t = html.unescape(re.sub(r"<[^>]+>", "", t)).replace("\xa0", " ")
     out = []
@@ -54,7 +54,7 @@ def parse_topics(xml: bytes) -> tuple[str, list[dict]]:
         if len(text.split()) < 20:
             continue
         also = [x.text.strip() for x in t.findall("also-called") + t.findall("see-reference") if x.text]
-        pages.append({"id": t.get("id"), "title": t.get("title"), "also": list(dict.fromkeys(also)),
+        pages.append({"id": t.get("id"), "title": " ".join(t.get("title").split()), "also": list(dict.fromkeys(also)),
                       "groups": [g.text for g in t.findall("group") if g.text], "url": t.get("url"),
                       "institute": (t.findtext("primary-institute") or "").strip(), "text": text})
     return (root.get("date-generated") or "").split(" ")[0], sorted(pages, key=lambda p: p["title"].lower())
