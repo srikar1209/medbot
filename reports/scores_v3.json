@@ -1,0 +1,167 @@
+{
+  "run": "2 Jan 2027, Kaggle T4, notebooks/medbot_v3.ipynb",
+  "n_train": 5000,
+  "n_val": 60,
+  "n_test": 300,
+  "train_minutes": 77.6,
+  "train_loss": 2.137,
+  "rag_pieces": 14198,
+  "rag_pages": 1706,
+  "train_examples_with_source": 1075,
+  "test_questions_with_source": 129,
+  "results": [
+    {
+      "model": "Base Mistral 7B",
+      "rouge_l": 0.1245,
+      "bertscore_f1": 0.754,
+      "avg_words": 120.5,
+      "website_phrases_%": 62.0,
+      "loops_%": 2.7,
+      "says_see_a_doctor_%": 78.7,
+      "settings": "no repeated 5 words"
+    },
+    {
+      "model": "Base + RAG",
+      "rouge_l": 0.1052,
+      "bertscore_f1": 0.7244,
+      "avg_words": 98.1,
+      "website_phrases_%": 52.7,
+      "loops_%": 4.0,
+      "says_see_a_doctor_%": 66.7,
+      "settings": "no repeated 5 words"
+    },
+    {
+      "model": "Fine-tuned",
+      "rouge_l": 0.1371,
+      "bertscore_f1": 0.7745,
+      "avg_words": 51.2,
+      "website_phrases_%": 0.0,
+      "loops_%": 4.7,
+      "says_see_a_doctor_%": 44.7,
+      "settings": "repetition_penalty 1.1"
+    },
+    {
+      "model": "Fine-tuned + RAG",
+      "rouge_l": 0.1386,
+      "bertscore_f1": 0.7767,
+      "avg_words": 49.7,
+      "website_phrases_%": 0.0,
+      "loops_%": 2.7,
+      "says_see_a_doctor_%": 42.3,
+      "settings": "repetition_penalty 1.1"
+    }
+  ],
+  "real_doctors": {
+    "avg_words": 77.1,
+    "website_phrases_%": 0.0,
+    "loops_%": 0.7,
+    "says_see_a_doctor_%": 31.3
+  },
+  "validation": {
+    "Base": {
+      "plain": [
+        0.1157,
+        0.7501,
+        21.7
+      ],
+      "repetition_penalty 1.1": [
+        0.1136,
+        0.7495,
+        8.3
+      ],
+      "no repeated 5 words": [
+        0.1186,
+        0.752,
+        5.0
+      ]
+    },
+    "Fine-tuned": {
+      "plain": [
+        0.1165,
+        0.7489,
+        50.0
+      ],
+      "repetition_penalty 1.1": [
+        0.134,
+        0.7741,
+        1.7
+      ],
+      "no repeated 5 words": [
+        0.1296,
+        0.7646,
+        1.7
+      ]
+    },
+    "columns": [
+      "rouge_l",
+      "bertscore_f1",
+      "loops_%"
+    ]
+  },
+  "compare": [
+    {
+      "new": "Fine-tuned",
+      "old": "Base Mistral 7B",
+      "metric": "ROUGE-L",
+      "change": 0.0125,
+      "low": 0.0061,
+      "high": 0.0196
+    },
+    {
+      "new": "Fine-tuned",
+      "old": "Base Mistral 7B",
+      "metric": "BERTScore F1",
+      "change": 0.0205,
+      "low": 0.0171,
+      "high": 0.0242
+    },
+    {
+      "new": "Base + RAG",
+      "old": "Base Mistral 7B",
+      "metric": "ROUGE-L",
+      "change": -0.0193,
+      "low": -0.0248,
+      "high": -0.0141
+    },
+    {
+      "new": "Base + RAG",
+      "old": "Base Mistral 7B",
+      "metric": "BERTScore F1",
+      "change": -0.0296,
+      "low": -0.038,
+      "high": -0.0218
+    },
+    {
+      "new": "Fine-tuned + RAG",
+      "old": "Fine-tuned",
+      "metric": "ROUGE-L",
+      "change": 0.0016,
+      "low": -0.0023,
+      "high": 0.0052
+    },
+    {
+      "new": "Fine-tuned + RAG",
+      "old": "Fine-tuned",
+      "metric": "BERTScore F1",
+      "change": 0.0022,
+      "low": 0.0002,
+      "high": 0.0043
+    },
+    {
+      "new": "Fine-tuned + RAG",
+      "old": "Base Mistral 7B",
+      "metric": "ROUGE-L",
+      "change": 0.0141,
+      "low": 0.0074,
+      "high": 0.0211
+    },
+    {
+      "new": "Fine-tuned + RAG",
+      "old": "Base Mistral 7B",
+      "metric": "BERTScore F1",
+      "change": 0.0228,
+      "low": 0.019,
+      "high": 0.0265
+    }
+  ]
+}

@@ -1,16 +1,17 @@
 {
   "total": 226405,
-  "kept": 205140,
-  "removed": 21265,
-  "removed_pct": 9.4,
-  "boilerplate_words_removed_pct": 12.0,
+  "kept": 191232,
+  "removed": 35173,
+  "removed_pct": 15.5,
+  "boilerplate_words_removed_pct": 14.7,
   "by_reason": {
-    "answer too short (no real medical content)": 12617,
-    "answer has contact details or self-promotion": 7154,
-    "duplicate question": 538,
-    "answer was only greetings or sign-off": 459,
-    "too long for 1024-token limit": 443,
-    "question too short": 53,
+    "answer too short (no real medical content)": 13298,
+    "answer has contact details or self-promotion": 10747,
+    "website phrases still in the answer after cleaning": 10219,
+    "duplicate question": 480,
+    "too long for 1024-token limit": 347,
+    "question too short": 54,
+    "answer was only greetings or sign-off": 27,
     "could not parse": 1
   }
 }
