@@ -2,8 +2,8 @@
 Run from the repo root: python -m tests.test_utils  (or: pytest tests)"""
 import numpy as np
 
-from medbot.utils import (build_prompt, chunk_documents, clean_and_filter, clean_answer, parse_dialog,
-                          rouge_l, split, top_k)
+from medbot.utils import (LEFTOVER, answer_checks, build_prompt, chunk_documents, clean_and_filter, clean_answer, difference,
+                          everyday_topics, finish, is_loop, parse_dialog, pick_passages, rouge_l, split, top_k)
 
 GOOD = ("Patient: I have had a dry cough and mild fever for five days and now my chest hurts when I breathe. "
         "Doctor: Hi, Thanks for your query. I have gone through your question. A dry cough with fever and chest pain "
@@ -37,8 +37,11 @@ def test_utils():
     assert report["kept"] == 1 and report["removed"] == 5
 
     pairs = [{"question": f"question number {i} about a symptom", "answer": "x"} for i in range(300)]
-    train, test = split(pairs, n_test=50, n_train=200)
-    print(f"\nSPLIT: train={len(train)} test={len(test)} (no overlap check passed)")
+    train, val, test = split(pairs, n_test=50, n_val=20, n_train=200)
+    assert (len(train), len(val), len(test)) == (200, 20, 50)
+    names = [r["question"] for r in train + val + test]
+    assert len(set(names)) == 270
+    print(f"\nSPLIT: train={len(train)} val={len(val)} test={len(test)} (no overlap check passed)")
 
     docs = [{"question": "What is asthma?", "question_focus": "Asthma", "document_source": "MedlinePlus",
              "document_url": "https://medlineplus.gov/asthma.html", "answer": " ".join(["word"] * 400)}]
@@ -55,5 +58,46 @@ def test_utils():
     print("\nALL TESTS PASSED")
 
 
+# Real kinds of answers that slipped through the v2 cleaning, and what should be left
+CLEAN_CASES = [
+    ("Hi..thanks for consulting in Health Care magic. I have gone through your query. It is probably a viral fever.", "It is probably a viral fever."),
+    ("HIThank for asking to HCMI really appreciate your concern, this may be a muscle strain, have a nice day.", "This may be a muscle strain."),
+    ("HelloThanks for your query,based on the facts you have an umbilical hernia .Dr.Patil.", "Based on the facts you have an umbilical hernia."),
+    ("Hello, The pain is from a sprained muscle. Apply ice. Hope I have answered your query. Let me know if I can assist you further. "
+     "Regards, Dr. Shinas Hussain, General & Family Physician", "The pain is from a sprained muscle. Apply ice."),
+    ("Hello and Welcome to 'Ask A Doctor' service. I have reviewed your query and here is my advice. It looks like acne.", "It looks like acne."),
+]
+# Medical advice that must NOT be cut
+KEEP_CASES = ["No. It is not dangerous.", "Yes, you can take it with food.", "Consult a general physician.", "Take care of the wound every day.",
+              "If you have any doubts you should do an MRI scan.", "I suggest you not to worry much."]
+
+
+def test_cleaning_cases():
+    for raw, want in CLEAN_CASES:
+        got = clean_answer(raw)
+        assert got == want, f"\nraw : {raw}\ngot : {got}\nwant: {want}"
+        assert not LEFTOVER.search(got)
+    for text in KEEP_CASES:
+        assert clean_answer(text) == text, f"cut by mistake: {text} -> {clean_answer(text)}"
+    print("CLEANING CASES PASSED")
+
+
+def test_answer_checks():
+    loop = "You can also take zinc. You can also take iron. You can also take calcium."
+    assert is_loop(loop) and not is_loop("Take rest and drink water. See a doctor if the fever stays.")
+    c = answer_checks([loop, "Thanks for your query. Rest.", "Please see a doctor today.", "Drink water."])
+    assert c == {"website_phrases_%": 25.0, "loops_%": 25.0, "says_see_a_doctor_%": 25.0}, c
+    assert finish("Drink plenty of warm water. Then you can") == "Drink plenty of warm water."
+    avg, low, high = difference([0.5] * 50 + [0.4] * 50, [0.3] * 100)
+    assert low > 0 and abs(avg - 0.15) < 1e-9
+    docs = everyday_topics([{"answer": "x", "document_source": "GHR"}, {"answer": "x", "document_source": "NHLBI"}, {"answer": None, "document_source": "CDC"}])
+    assert len(docs) == 1
+    got = pick_passages([({"url": "a"}, .9), ({"url": "a"}, .8), ({"url": "b"}, .7), ({"url": "c"}, .2)], k=3, min_score=.5)
+    assert [g["url"] for g in got] == ["a", "b"]
+    print("ANSWER CHECKS PASSED")
+
+
 if __name__ == "__main__":
     test_utils()
+    test_cleaning_cases()
+    test_answer_checks()
