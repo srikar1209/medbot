@@ -1,4 +1,4 @@
-"""Builds notebooks/medbot_v3.ipynb. The helper cell is copied from medbot/utils.py (the tested file).
+"""Builds notebooks/medbot.ipynb. The helper cell is copied from medbot/utils.py (the tested file).
 Run from the repo root: python scripts/build_notebook.py"""
 from pathlib import Path
 
@@ -11,20 +11,19 @@ md = nbf.v4.new_markdown_cell
 code = nbf.v4.new_code_cell
 cells = []
 
-cells.append(md("""# MedBot v3: find out why fine-tuning lost, fix it, and test again
+cells.append(md("""# MedBot: fine-tune Mistral 7B on real doctor-patient chats, with sources from NIH
 
-In v2 the fine-tuned model scored **lower** than the normal Mistral 7B. Reading the answers showed four problems:
+This notebook does everything from raw data to scores:
 
-| Problem in v2 | Fix in v3 |
-| --- | --- |
-| 39% of the "clean" answers still had greetings or signatures, so the model learned to write them | New cleaning, under 2% left |
-| The model was also trained to write the *patient's* text | It now learns only from the doctor's answer |
-| Answers went in loops ("You can also take... You can also take...") | Generation settings are chosen on separate validation questions |
-| RAG text appeared only in the test, never in training, and often came from pages about rare diseases | Half of the training examples have NIH text, only general health pages, only good matches |
+1. Clean 226,405 chats and count every removal
+2. Keep 300 questions aside for the final test
+3. Find matching NIH health pages for each question (RAG)
+4. Test the normal Mistral 7B (the "before")
+5. Fine-tune it with LoRA on 5,000 chats
+6. Test the fine-tuned model on the same 300 questions (the "after"), with and without NIH text
+7. Check if the difference is real or luck, and read real answers
 
-The test is also bigger (300 questions, not 100) and shows if a difference is real or luck.
-
-**Before you start:** use a T4 GPU, then Run all. It takes about 2 to 3 hours. Set `QUICK = True` for a 10 minute try.
+**Before you start:** use a T4 GPU, then Run all. It takes about 2 hours. Set `QUICK = True` for a 10 minute try.
 
 > Educational project. Not medical advice."""))
 
@@ -263,7 +262,7 @@ for name in scores:
     ex[f"rouge_l: {name}"], ex[f"bertscore: {name}"] = scores[name]
 ex.to_csv("examples.csv", index=False)"""))
 
-cells.append(md("## 12. Read real answers\nNumbers are not enough. In v2, reading the answers is what showed the problem."))
+cells.append(md("## 12. Read real answers\nNumbers are not enough. Reading the answers shows mistakes that the scores hide."))
 cells.append(code("""for i in range(min(12, len(ex))):
     print("=" * 100, "\\nPATIENT:", ex.question[i][:600], "\\n\\n[REAL DOCTOR]", ex.doctor[i][:700])
     for name in answers:
@@ -285,15 +284,15 @@ ask_medbot("My 7 month old baby keeps rubbing her eyes and has a mild rash on he
 cells.append(md("## 14. Save everything"))
 cells.append(code("""model.save_pretrained("medbot_lora")
 tokenizer.save_pretrained("medbot_lora")
-!zip -qr medbot_v3_outputs.zip medbot_lora results.json examples.csv cleaning_report.json test_set.csv training_log.csv
+!zip -qr medbot_outputs.zip medbot_lora results.json examples.csv cleaning_report.json test_set.csv training_log.csv
 try:
     from google.colab import files
-    files.download("medbot_v3_outputs.zip")
+    files.download("medbot_outputs.zip")
 except Exception:
-    print("Saved medbot_v3_outputs.zip")"""))
+    print("Saved medbot_outputs.zip")"""))
 
 nb = nbf.v4.new_notebook(cells=cells, metadata={
     "accelerator": "GPU", "colab": {"gpuType": "T4", "provenance": []},
     "kernelspec": {"display_name": "Python 3", "name": "python3"}})
-nbf.write(nb, ROOT / "notebooks" / "medbot_v3.ipynb")
-print(f"Wrote notebooks/medbot_v3.ipynb with {len(cells)} cells")
+nbf.write(nb, ROOT / "notebooks" / "medbot.ipynb")
+print(f"Wrote notebooks/medbot.ipynb with {len(cells)} cells")

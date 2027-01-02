@@ -1,6 +1,6 @@
 """
-MedBot v3 helpers: plain Python, no GPU needed. Tested locally with tests/test_utils.py and copied
-into notebooks/medbot_v3.ipynb by scripts/build_notebook.py.
+MedBot helpers: plain Python, no GPU needed. Tested locally with tests/test_utils.py and copied
+into notebooks/medbot.ipynb by scripts/build_notebook.py.
 
   1. parse_dialog      raw "Patient: ... Doctor: ..." text -> (question, answer)
   2. clean_answer      remove greetings and sign-offs, so the model learns the medical content

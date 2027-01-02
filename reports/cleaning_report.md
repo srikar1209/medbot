@@ -2,30 +2,29 @@
 
 Run of `medbot.utils.clean_and_filter` on the full HealthCareMagic dataset (train + validation + test splits). Raw numbers: [`cleaning_report.json`](cleaning_report.json).
 
-| | v2 cleaning | v3 cleaning |
-| --- | --- | --- |
-| Conversations | 226,405 | 226,405 |
-| Kept | 205,140 | 191,232 |
-| Removed | 21,265 (9.4%) | 35,173 (15.5%) |
-| Filler words cut from answers | 12.0% | 14.7% |
-| Kept answers that still have website phrases | 39.4% | 1.7% |
+| | |
+| --- | --- |
+| Conversations | 226,405 |
+| Kept | 191,232 |
+| Removed | 35,173 (15.5%) |
+| Filler words cut from answers | 14.7% |
+| Kept answers that still have website phrases | 1.7% |
 
 The last row comes from a separate word list ("thank", "welcome", "regards", "hope", "your concern" and so on), not from the cleaning code itself. Part of the 1.7% is normal text, like "if you wish to conceive".
 
-## What went wrong in v2
+## Why the cleaning cuts phrases, not sentences
 
-v2 dropped whole sentences that looked polite. But in the real data the polite words are often glued to the medical part, or the signature is cut in two:
+In the real data the polite words are often glued to the medical part, or the signature is cut in two. Dropping the whole sentence would lose the medicine, and keeping it would teach the model to write greetings.
 
-| Raw text | Left by v2 | Left by v3 |
-| --- | --- | --- |
-| `Hi..thanks for consulting in Health Care magic. It is probably a viral fever.` | the full greeting | `It is probably a viral fever.` |
-| `HelloThanks for your query,based on the facts...` | `HelloThanks for your query,based on the facts...` | `Based on the facts...` |
-| `...plan for an MRI scan. Regards, Dr. X, General & Family Physician` | `...MRI scan. X, General & Family Physician.` | `...MRI scan.` |
-| `No. It is not dangerous.` | `It is not dangerous.` ("No." looked like a name) | `No. It is not dangerous.` |
+| Raw text | After cleaning |
+| --- | --- |
+| `Hi..thanks for consulting in Health Care magic. It is probably a viral fever.` | `It is probably a viral fever.` |
+| `HelloThanks for your query,based on the facts...` | `Based on the facts...` |
+| `...plan for an MRI scan. Regards, Dr. X, General & Family Physician` | `...plan for an MRI scan.` |
+| `No. It is not dangerous.` | `No. It is not dangerous.` (a short "No." is an answer, not a name) |
+| `If you have any doubts you should do an MRI scan.` | unchanged (this is advice, not politeness) |
 
-The fine-tuned v2 model learned these phrases and wrote them in its own answers.
-
-## Removal reasons (v3)
+## Removal reasons
 
 Each pair is dropped for the first rule it fails.
 

@@ -58,7 +58,7 @@ def test_utils():
     print("\nALL TESTS PASSED")
 
 
-# Real kinds of answers that slipped through the v2 cleaning, and what should be left
+# Real kinds of answers where the greeting is glued to the medical part, and what should be left
 CLEAN_CASES = [
     ("Hi..thanks for consulting in Health Care magic. I have gone through your query. It is probably a viral fever.", "It is probably a viral fever."),
     ("HIThank for asking to HCMI really appreciate your concern, this may be a muscle strain, have a nice day.", "This may be a muscle strain."),

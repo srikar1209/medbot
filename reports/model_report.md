@@ -1,6 +1,6 @@
-# Model Report (v3)
+# Model Report
 
-Run of [`notebooks/medbot_v3.ipynb`](../notebooks/medbot_v3.ipynb) on a free Kaggle T4, 2 January 2027. Raw numbers: [`scores_v3.json`](scores_v3.json). The score tables are in the [README](../README.md#model-scores).
+Run of [`notebooks/medbot.ipynb`](../notebooks/medbot.ipynb) on a free Kaggle T4, 2 January 2027. Raw numbers: [`scores.json`](scores.json). The score tables are in the [README](../README.md#model-scores).
 
 - Training: 5,000 examples, 1 epoch, 625 steps, 77.6 minutes. 1,075 examples had NIH text in the prompt.
 - RAG: 14,198 pieces from 1,706 general health pages. 129 of the 300 test questions had a good match.

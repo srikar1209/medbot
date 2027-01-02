@@ -12,4 +12,4 @@ plugins:
 minima:
   skin: classic
   social_links:
-    - { platform: github, user_url: "https://github.com/srikar1209/medbot_nlp/" }
+    - { platform: github, user_url: "https://github.com/srikar1209/medbot" }

@@ -1,5 +1,5 @@
 {
-  "run": "2 Jan 2027, Kaggle T4, notebooks/medbot_v3.ipynb",
+  "run": "2 Jan 2027, Kaggle T4, notebooks/medbot.ipynb",
   "n_train": 5000,
   "n_val": 60,
   "n_test": 300,

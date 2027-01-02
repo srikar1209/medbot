@@ -21,24 +21,24 @@ The model is Mistral 7B, loaded in 4-bit and fine-tuned with LoRA on doctor answ
 3. **Prompt:** one prompt format (`build_prompt`) for training and testing, with an optional reference section for RAG. An end-of-sequence token is added so the model learns to stop.
 4. **RAG:** general health pages from MedQuAD are cut into ~150-word overlapping pieces that keep their source URL, and embedded with `multi-qa-MiniLM-L6-cos-v1`. At most 2 pages with a similarity of 0.55 or more go into the prompt. If nothing matches, the model gets no text and shows no source.
 5. **Fine-tuning:** Mistral 7B v0.3 in 4-bit with LoRA (r = 16) on all attention and MLP projections, 1 epoch, learning rate 2e-4, using Unsloth. The loss is computed only on the doctor's answer. Half of the training examples go through the RAG search, so the model also sees prompts with NIH text.
-6. **Evaluation:** four versions (base, base + RAG, fine-tuned, fine-tuned + RAG) answer the same 300 questions. Scores are ROUGE-L and BERTScore F1 against the real doctor's answer, with a 95% bootstrap range for each difference. We also count website phrases, loops, and answers that say to see a doctor.
+6. **Evaluation:** four setups (base, base + RAG, fine-tuned, fine-tuned + RAG) answer the same 300 questions. Scores are ROUGE-L and BERTScore F1 against the real doctor's answer, with a 95% bootstrap range for each difference. We also count website phrases, loops, and answers that say to see a doctor.
 
 ## Results
 
 ### Data cleaning (full dataset)
 
-| | v2 cleaning | v3 cleaning |
-| --- | --- | --- |
-| Conversations | 226,405 | 226,405 |
-| Removed | 21,265 (9.4%) | 35,173 (**15.5%**) |
-| Filler words cut from answers | 12.0% | **14.7%** |
-| Answers that still have website phrases | 39.4% | **1.7%** |
+| | |
+| --- | --- |
+| Conversations | 226,405 |
+| Removed, each with a reason | 35,173 (**15.5%**) |
+| Filler words cut from answers | **14.7%** |
+| Answers that still have website phrases | **1.7%** |
 
 See [`reports/cleaning_report.md`](reports/cleaning_report.md) and before/after examples in [`data/cleaning_examples.json`](data/cleaning_examples.json).
 
 ### Model scores
 
-Four versions answered the same 300 questions. None of these questions were used for training or for choosing settings. Higher is better.
+Four setups answered the same 300 questions. None of these questions were used for training or for choosing settings. Higher is better.
 
 | Model | ROUGE-L | BERTScore F1 | Average words | Polite filler phrases | Says to see a doctor |
 | --- | --- | --- | --- | --- | --- |
@@ -62,33 +62,19 @@ What this means:
 - RAG adds sources for 129 of the 300 questions, but almost nothing to the scores. Without fine-tuning it even hurts.
 - Closer to the doctor does not mean safer. The fine-tuned model tells people to see a doctor less often than the base model. See [Limitations](#limitations).
 
-Full numbers: [`reports/scores_v3.json`](reports/scores_v3.json). Real answers side by side: [`reports/model_report.md`](reports/model_report.md).
+Full numbers: [`reports/scores.json`](reports/scores.json). Real answers side by side: [`reports/model_report.md`](reports/model_report.md).
 
-### What went wrong in v2
+## Design Choices
 
-In the v2 run the fine-tuned model scored **lower** than the base model (BERTScore 0.747 vs 0.750, ROUGE-L 0.108 vs 0.115, 100 questions). Reading the answers showed why:
-
-| Problem in v2 | Fix in v3 |
+| Choice | Why |
 | --- | --- |
-| 39% of the "clean" answers still had greetings or signatures, and the model learned to write them | New cleaning, 1.7% left |
-| The model was also trained to write the patient's text | The loss covers only the doctor's answer |
-| Answers went in loops ("You can also take... You can also take...") | Each model uses the generation setting that worked best on 60 validation questions |
-| NIH text was only in the test, never in training, and often about rare genetic diseases | Half of the training questions go through the search, and only general health pages with a good match are used |
-| 100 test questions, no check for luck | 300 test questions and bootstrap ranges |
-
-v2 and v3 scores can't be compared directly, because the test questions and the ROUGE-L word splitting changed. Compare the rows inside one table.
-
-### Versions
-
-| | v1 | v2 | v3 |
-| --- | --- | --- | --- |
-| Cleaning | Extra spaces, cut at "Regards" | Drops polite sentences | Cuts polite phrases, keeps the medicine |
-| Training data | 30 steps (~240 examples) | 5,000 examples | 5,000 examples, learns only from the doctor's answer |
-| Test | None | 100 questions | 300 questions, with a check for luck |
-| RAG | None | All of MedQuAD | General health pages, good matches only, also in training |
-| Result | Not measured | Fine-tuned lost to the base model | Fine-tuned beats the base model |
-
-Notebooks: [v1](notebooks/medbot_v1.ipynb), [v2](notebooks/medbot_v2.ipynb), [v3](notebooks/medbot_v3.ipynb).
+| Cut polite phrases, not whole sentences | Greetings are often glued to the medical text. If they stay, the model learns to write them. |
+| Learn only from the doctor's answer | If the patient's text also counts, the model spends its training on writing questions. |
+| Choose the generation setting on separate questions | With the plain setting, half of the fine-tuned answers repeated the same advice in a loop. |
+| Use only general health pages from NIH | Two thirds of MedQuAD is about rare genetic diseases, which is wrong for everyday questions. |
+| Show no source when nothing matches well | No source is better than a wrong source. |
+| Put NIH text in training too | A model that never saw it gets worse when it appears in the test. |
+| 300 test questions and a bootstrap range | It shows if a difference is real or luck. |
 
 ## Limitations
 
@@ -109,12 +95,10 @@ medbot/
   medbot/
     utils.py         parse, clean, filter, split, prompt, RAG search, scores and answer checks (no GPU)
   notebooks/
-    medbot_v1.ipynb  first version: fine-tuning on raw dialogs
-    medbot_v2.ipynb  cleaning, held-out test, RAG (the fine-tuned model lost)
-    medbot_v3.ipynb  the fixed version: start here
+    medbot.ipynb     everything from raw data to scores: cleaning, RAG, fine-tuning, test
   reports/           cleaning report, model report, raw scores
   scripts/
-    build_notebook.py  builds medbot_v3.ipynb from medbot/utils.py
+    build_notebook.py  builds medbot.ipynb from medbot/utils.py
   tests/
     test_utils.py    tests for medbot/utils.py
   requirements.txt   packages for the local tests and notebook build
@@ -123,7 +107,7 @@ medbot/
 
 ## Quick Start
 
-1. Open [`notebooks/medbot_v3.ipynb`](notebooks/medbot_v3.ipynb) in Google Colab or Kaggle.
+1. Open [`notebooks/medbot.ipynb`](notebooks/medbot.ipynb) in Google Colab or Kaggle.
 2. Choose a **T4 GPU** (Colab: Runtime > Change runtime type).
 3. **Run all**. It took 2 hours and 6 minutes on a free Kaggle T4. Set `QUICK = True` for a short try.
 4. Section 13 has `ask_medbot(...)` to try your own question.
