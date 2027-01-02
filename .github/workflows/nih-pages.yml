@@ -1,11 +1,13 @@
-# Gets the newest NIH MedlinePlus pages and keeps them as a downloadable file of the run.
+# Gets the newest NIH MedlinePlus pages and saves them in data/nih_pages.json.
+# Start it by hand in the Actions tab. The live demo gets fresh pages by itself (see demo.yml).
 name: Get NIH pages
 on:
   workflow_dispatch:
   push:
-    paths: [medbot/nih.py, scripts/get_nih_pages.py, .github/workflows/nih-pages.yml]
+    branches: [main]
+    paths: [.github/workflows/nih-pages.yml]
 permissions:
-  contents: read
+  contents: write
 jobs:
   get:
     runs-on: ubuntu-latest
@@ -14,5 +16,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: python scripts/get_nih_pages.py
-      - uses: actions/upload-artifact@v4
-        with: { name: nih-pages, path: data/nih_pages.json }
+      - name: Save the file if it changed
+        run: |
+          git config user.name "Srikar Setty"
+          git config user.email "101092964+srikar1209@users.noreply.github.com"
+          git add data/nih_pages.json
+          git diff --cached --quiet || (git commit -m "Newest NIH MedlinePlus pages" && git push)
