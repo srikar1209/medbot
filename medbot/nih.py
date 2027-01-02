@@ -43,20 +43,28 @@ def plain(summary_html: str) -> str:
     return "\n".join(x for x in out if x)
 
 
+def split_credit(text: str) -> tuple[str, str]:
+    """The last line of a page often names the agency that wrote it ('NIH: National Eye Institute'). Keep it apart from the text."""
+    body, _, last = text.rpartition("\n")
+    if body and len(last.split()) < 16 and not re.search(r"[.!?:;]$", last) and re.search(r"NIH|Cent|Agency|Dept|Department|Administration|Institute|Bureau|Service", last):
+        return body, last
+    return text, ""
+
+
 def parse_topics(xml: bytes) -> tuple[str, list[dict]]:
-    """XML file -> (date of the file, English pages). One page = {id, title, also, groups, url, institute, text}."""
+    """XML file -> (date of the file, English pages). One page = {id, title, also, groups, url, credit, text}."""
     root = ET.fromstring(xml)
     pages = []
     for t in root.iter("health-topic"):
         if t.get("language") != "English":
             continue
-        text = plain(t.findtext("full-summary"))
+        text, credit = split_credit(plain(t.findtext("full-summary")))
         if len(text.split()) < 20:
             continue
         also = [x.text.strip() for x in t.findall("also-called") + t.findall("see-reference") if x.text]
         pages.append({"id": t.get("id"), "title": " ".join(t.get("title").split()), "also": list(dict.fromkeys(also)),
                       "groups": [g.text for g in t.findall("group") if g.text], "url": t.get("url"),
-                      "institute": (t.findtext("primary-institute") or "").strip(), "text": text})
+                      "credit": credit, "text": text})
     return (root.get("date-generated") or "").split(" ")[0], sorted(pages, key=lambda p: p["title"].lower())
 
 
