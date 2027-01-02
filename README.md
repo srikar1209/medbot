@@ -1,6 +1,6 @@
 # MedBot
 
-A medical chat assistant built by fine-tuning Mistral 7B on real doctor-patient conversations, with answers grounded in NIH health documents. Project site: [srikar1209.github.io/medbot_nlp](https://srikar1209.github.io/medbot_nlp/)
+A medical chat assistant built by fine-tuning Mistral 7B on real doctor-patient conversations, with answers grounded in NIH health documents. Project site: [srikar1209.github.io/medbot](https://srikar1209.github.io/medbot/)
 
 > Educational project. Not medical advice.
 
@@ -12,7 +12,7 @@ People often describe their symptoms online before they see a doctor. General-pu
 
 You type a message the way a patient would ("I've had a dry cough and fever for five days..."). MedBot replies like a doctor: what the problem may be, what to do next, and when to see someone in person. With RAG turned on, it also looks up the closest passages from NIH health documents (MedQuAD) and lists their source links under the answer.
 
-The model is Mistral 7B, loaded in 4-bit and fine-tuned with LoRA on doctor answers from HealthCareMagic. The whole pipeline runs in one Colab notebook on a free T4 GPU.
+The model is Mistral 7B, loaded in 4-bit and fine-tuned with LoRA on doctor answers from HealthCareMagic. The whole pipeline runs in one notebook on a free T4 GPU.
 
 ## Methodology
 
@@ -104,7 +104,7 @@ Next step: add a check for allergies and risky medicine, and have clinicians rat
 ## Repository Structure
 
 ```
-medbot_nlp/
+medbot/
   data/              dataset sources and links, cleaning examples (datasets download from Hugging Face)
   medbot/
     utils.py         parse, clean, filter, split, prompt, RAG search, scores and answer checks (no GPU)
