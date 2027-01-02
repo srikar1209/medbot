@@ -1,0 +1,18 @@
+# Gets the newest NIH MedlinePlus pages and keeps them as a downloadable file of the run.
+name: Get NIH pages
+on:
+  workflow_dispatch:
+  push:
+    paths: [medbot/nih.py, scripts/get_nih_pages.py, .github/workflows/nih-pages.yml]
+permissions:
+  contents: read
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python scripts/get_nih_pages.py
+      - uses: actions/upload-artifact@v4
+        with: { name: nih-pages, path: data/nih_pages.json }
